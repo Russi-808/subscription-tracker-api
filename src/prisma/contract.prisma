@@ -1,0 +1,27 @@
+// use prisma-8
+
+model User {
+  id             Int                @id @default(autoincrement())
+  email          String             @unique
+  passwordHash   String
+  baseCurrency   String             @default("USD")
+  plan           String             @default("FREE") // FREE | PRO
+  telegramChatId String?
+  subscriptions  Subscription[]
+  createdAt      DateTime           @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+}
+
+model Subscription {
+  id              Int      @id @default(autoincrement())
+  name            String
+  price           Decimal
+  currency        String
+  billingCycle    String   // MONTHLY | YEARLY
+  nextBillingDate DateTime
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  userId          Int?
+  user            User?    @relation(fields: [userId], references: [id])
+}

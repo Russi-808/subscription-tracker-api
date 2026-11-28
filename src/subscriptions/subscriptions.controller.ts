@@ -7,35 +7,53 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+import { CurrentUser } from '../auth/current-user.decorator';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
 import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
 import { SubscriptionsService } from './subscriptions.service';
+
 @Controller('subscriptions')
+@UseGuards(JwtAuthGuard)
 export class SubscriptionsController {
   constructor(private readonly subscriptionsService: SubscriptionsService) {}
 
   @Get()
-  findAll() {
-    return this.subscriptionsService.findAll();
+  findAll(@CurrentUser() user: { userId: number }) {
+    return this.subscriptionsService.findAll(user.userId);
   }
+
   @Post()
-  create(@Body() body: CreateSubscriptionDto) {
+  create(
+    @Body() body: CreateSubscriptionDto,
+    @CurrentUser() user: { userId: number },
+  ) {
     return this.subscriptionsService.create(
       body.name,
-      body.price,
+      String(body.price),
       body.currency,
+      user.userId,
     );
   }
   @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.subscriptionsService.remove(id);
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: { userId: number },
+  ) {
+    return this.subscriptionsService.remove(id, user.userId);
   }
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateSubscriptionDto: UpdateSubscriptionDto,
+    @CurrentUser() user: { userId: number },
   ) {
-    return this.subscriptionsService.update(id, updateSubscriptionDto);
+    return this.subscriptionsService.update(
+      id,
+      user.userId,
+      updateSubscriptionDto,
+    );
   }
 }

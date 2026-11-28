@@ -1,50 +1,42 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { db } from '../prisma/db';
 import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
-export interface Subscription {
-  id: number;
-  name: string;
-  price: number;
-  currency: string;
-}
+
 @Injectable()
 export class SubscriptionsService {
-  private subscriptions: Subscription[] = [];
-  constructor() {}
-  findAll(): Subscription[] {
-    return this.subscriptions;
+  async findAll(userId: number) {
+    return db.orm.public.Subscription.where({ userId }).all();
   }
-  create(name: string, price: number, currency: string): Subscription {
-    const newSubscription: Subscription = {
-      id: Date.now(),
+
+  async create(name: string, price: string, currency: string, userId: number) {
+    return db.orm.public.Subscription.create({
       name,
       price,
       currency,
-    };
-
-    this.subscriptions.push(newSubscription);
-    return newSubscription;
+      billingCycle: 'MONTHLY',
+      nextBillingDate: new Date(),
+      userId: userId,
+    });
   }
-  remove(id: number): Subscription[] {
-    const index = this.subscriptions.findIndex((sub) => sub.id === id);
-
-    if (index === -1) {
+  async update(id: number, userId: number, dto: UpdateSubscriptionDto) {
+    const existing = await db.orm.public.Subscription.where({ id }).first();
+    if (!existing || existing.userId !== userId) {
       throw new NotFoundException(`Subscription with id ${id} was not found`);
     }
 
-    const [deletedSubscription] = this.subscriptions.splice(index, 1);
-    return [deletedSubscription];
+    return db.orm.public.Subscription.where({ id }).update({
+      ...(dto.name !== undefined && { name: dto.name }),
+      ...(dto.price !== undefined && { price: String(dto.price) }),
+      ...(dto.currency !== undefined && { currency: dto.currency }),
+    });
   }
-  update(id: number, dto: UpdateSubscriptionDto): Subscription {
-    const index = this.subscriptions.findIndex((sub) => sub.id === id);
 
-    if (index === -1) {
+  async remove(id: number, userId: number) {
+    const existing = await db.orm.public.Subscription.where({ id }).first();
+    if (!existing || existing.userId !== userId) {
       throw new NotFoundException(`Subscription with id ${id} was not found`);
     }
-    this.subscriptions[index] = {
-      ...this.subscriptions[index],
-      ...dto,
-    };
 
-    return this.subscriptions[index];
+    return db.orm.public.Subscription.where({ id }).delete();
   }
 }
