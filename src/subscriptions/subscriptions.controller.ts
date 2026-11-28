@@ -24,18 +24,17 @@ export class SubscriptionsController {
   findAll(@CurrentUser() user: { userId: number }) {
     return this.subscriptionsService.findAll(user.userId);
   }
+  @Get('summary')
+  getSummary(@CurrentUser() user: { userId: number }) {
+    return this.subscriptionsService.getSummary(user.userId);
+  }
 
   @Post()
   create(
     @Body() body: CreateSubscriptionDto,
     @CurrentUser() user: { userId: number },
   ) {
-    return this.subscriptionsService.create(
-      body.name,
-      String(body.price),
-      body.currency,
-      user.userId,
-    );
+    return this.subscriptionsService.create(body, user.userId);
   }
   @Delete(':id')
   remove(

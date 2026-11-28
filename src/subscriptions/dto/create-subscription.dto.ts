@@ -1,4 +1,12 @@
-import { IsNotEmpty, IsNumber, IsString, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
 
 export class CreateSubscriptionDto {
   @IsString()
@@ -10,4 +18,10 @@ export class CreateSubscriptionDto {
   @IsString()
   @IsNotEmpty()
   currency: string;
+  @IsOptional()
+  @IsIn(['MONTHLY', 'YEARLY'])
+  billingCycle?: 'MONTHLY' | 'YEARLY';
+  @IsOptional()
+  @IsDateString()
+  nextBillingDate?: string;
 }
