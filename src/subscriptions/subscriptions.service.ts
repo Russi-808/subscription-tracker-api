@@ -1,10 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { CurrencyService } from '../currency/currency.service';
 import { db } from '../prisma/db';
+import { UsersService } from '../users/users.service';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
 import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
 
 @Injectable()
 export class SubscriptionsService {
+  constructor(
+    private readonly currencyService: CurrencyService,
+    private readonly usersService: UsersService,
+  ) {}
   async findAll(userId: number) {
     return db.orm.public.Subscription.where({ userId }).all();
   }
@@ -48,6 +54,10 @@ export class SubscriptionsService {
     return db.orm.public.Subscription.where({ id }).delete();
   }
   async getSummary(userId: number) {
+    const user = await this.usersService.findById(userId);
+    if (!user) {
+      throw new NotFoundException(`User with id ${userId} was not found`);
+    }
     const subIsActive = await db.orm.public.Subscription.where({
       userId,
       isActive: true,
@@ -55,7 +65,11 @@ export class SubscriptionsService {
     let monthlyTotal = 0;
     let yearlyTotal = 0;
     for (const sub of subIsActive) {
-      const price = parseFloat(sub.price);
+      const rate = await this.currencyService.getRate(
+        sub.currency,
+        user.baseCurrency,
+      );
+      const price = parseFloat(sub.price) * rate;
       if (sub.billingCycle === 'MONTHLY') {
         monthlyTotal += price;
         yearlyTotal += price * 12;
@@ -65,6 +79,7 @@ export class SubscriptionsService {
       }
     }
     return {
+      baseCurrency: user.baseCurrency,
       activeSub: subIsActive.length,
       monthlyTotal: Number(monthlyTotal.toFixed(2)),
       yearlyTotal: Number(yearlyTotal.toFixed(2)),
