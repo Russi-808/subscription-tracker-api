@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d71f3f1dc9047ad0990ecf25326d9936ffd588a0f76fa4caf9aa02cba523bf2c'>;
+  StorageHashBase<'48ea93987a33765d4e1ad82a5c30bf5e3a65f0054006cf1243f1d9c410282f1d'>;
 export type ExecutionHash =
   ExecutionHashBase<'9a5883a46a0f8f232598bc988951650620bebba27bb6d25c01513cb5e3fd94b9'>;
 export type ProfileHash =
@@ -304,6 +304,14 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_ExchangeRate = {
+    currencyFrom: FieldOutputTypes['public']['ExchangeRate']['currencyFrom'];
+    currencyTo: FieldOutputTypes['public']['ExchangeRate']['currencyTo'];
+    id: FieldOutputTypes['public']['ExchangeRate']['id'];
+    rate: FieldOutputTypes['public']['ExchangeRate']['rate'];
+    updatedAt: FieldOutputTypes['public']['ExchangeRate']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Subscription = {
     billingCycle: FieldOutputTypes['public']['Subscription']['billingCycle'];
     createdAt: FieldOutputTypes['public']['Subscription']['createdAt'];
@@ -333,6 +341,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    ExchangeRate: Models.public_ExchangeRate;
     Subscription: Models.public_Subscription;
     User: Models.public_User;
   };
@@ -356,6 +365,50 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly ExchangeRate: {
+              columns: {
+                readonly currencyFrom: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly currencyTo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly rate: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly Subscription: {
               columns: {
                 readonly billingCycle: {
@@ -531,6 +584,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly ExchangeRate: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ExchangeRate';
+    };
     readonly Subscription: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Subscription';
@@ -541,6 +598,46 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly ExchangeRate: {
+            readonly fields: {
+              readonly currencyFrom: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly currencyTo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly rate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'ExchangeRate';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly currencyFrom: { readonly column: 'currencyFrom' };
+                readonly currencyTo: { readonly column: 'currencyTo' };
+                readonly id: { readonly column: 'id' };
+                readonly rate: { readonly column: 'rate' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
           readonly Subscription: {
             readonly fields: {
               readonly billingCycle: {

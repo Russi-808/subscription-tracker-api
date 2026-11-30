@@ -70,4 +70,14 @@ export class SubscriptionsService {
       yearlyTotal: Number(yearlyTotal.toFixed(2)),
     };
   }
+  async countActiveSubscriptions(userId: number): Promise<number> {
+    const result = await db.orm.public.Subscription.where({
+      userId,
+      isActive: true,
+    }).aggregate((a) => ({
+      count: a.count(),
+    }));
+
+    return result.count;
+  }
 }

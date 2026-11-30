@@ -13,6 +13,7 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
 import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
+import { SubscriptionLimitGuard } from './guards/subscription-limit.guard';
 import { SubscriptionsService } from './subscriptions.service';
 
 @Controller('subscriptions')
@@ -30,12 +31,14 @@ export class SubscriptionsController {
   }
 
   @Post()
+  @UseGuards(SubscriptionLimitGuard)
   create(
-    @Body() body: CreateSubscriptionDto,
     @CurrentUser() user: { userId: number },
+    @Body() createSubscriptionDto: CreateSubscriptionDto,
   ) {
-    return this.subscriptionsService.create(body, user.userId);
+    return this.subscriptionsService.create(createSubscriptionDto, user.userId);
   }
+
   @Delete(':id')
   remove(
     @Param('id', ParseIntPipe) id: number,

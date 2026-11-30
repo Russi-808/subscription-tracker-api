@@ -25,3 +25,11 @@ model Subscription {
   userId          Int?
   user            User?    @relation(fields: [userId], references: [id])
 }
+
+model ExchangeRate {
+  id           Int      @id @default(autoincrement())
+  currencyFrom String
+  currencyTo   String
+  rate         Decimal
+  updatedAt    DateTime @default(now())
+}
