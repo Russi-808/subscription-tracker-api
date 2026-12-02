@@ -9,6 +9,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
@@ -16,6 +17,8 @@ import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
 import { SubscriptionLimitGuard } from './guards/subscription-limit.guard';
 import { SubscriptionsService } from './subscriptions.service';
 
+@ApiTags('Subscriptions')
+@ApiBearerAuth()
 @Controller('subscriptions')
 @UseGuards(JwtAuthGuard)
 export class SubscriptionsController {
