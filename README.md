@@ -33,7 +33,9 @@ src/
 ├── currency/        # External FX API integration & 24h PostgreSQL rate cache
 ├── notifications/   # Daily @Cron job for upcoming billing reminders
 ├── common/filters/  # Global exception filter (HTTP & DB error mapping)
-└── prisma/          # Prisma 8 contract schema & database client```
+└── prisma/          # Prisma 8 contract schema & database client
+```
+
 
 Getting Started
 
