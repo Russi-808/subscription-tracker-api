@@ -1,9 +1,9 @@
 
-#Subscription Tracker API
+# Subscription Tracker API
 
 A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma 8 for tracking recurring subscriptions, managing user billing plans, calculating multi-currency analytics, and scheduling renewal reminders.
 
-##Tech Stack
+## Tech Stack
 
 • Framework: NestJS (Node.js, TypeScript)
 • Database & ORM: PostgreSQL, Prisma 8 (@prisma/orm-postgres)
@@ -13,7 +13,7 @@ A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma 8 
 • API Documentation: Swagger / OpenAPI (@nestjs/swagger)
 • Testing: Jest
 
-###Key Features
+## Key Features
 
 • JWT Authentication & User Profiles: Registration, login, and profile management (baseCurrency, FREE / PRO subscription plans).
 • Subscription Management (CRUD): Full lifecycle management of user subscriptions strictly scoped to the authenticated user.
@@ -23,7 +23,7 @@ A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma 8 
 • Unified Error Format: Global exception filter normalizing HTTP validation errors and PostgreSQL/Prisma constraint errors into consistent JSON responses.
 • Interactive API Docs: Built-in Swagger UI with Bearer JWT authorization.
 
-####Architecture Overview
+## Architecture Overview
 
 ```text
 src/
@@ -93,15 +93,17 @@ Running Tests
 ```bash
 npm test```
 
-Main API Endpoints
+## Main API Endpoints
 
-Method	Endpoint	Auth	Description
-POST	/auth/register	Public	Register a new user
-POST	/auth/login	Public	Authenticate and receive JWT
-GET	/users/me	JWT	Get current user profile
-PATCH	/users/me	JWT	Update baseCurrency or plan (FREE / PRO)
-GET	/subscriptions	JWT	List all subscriptions for the user
-POST	/subscriptions	JWT	Create a subscription (enforces FREE plan limit)
-GET	/subscriptions/summary	JWT	Get normalized monthly/yearly totals in baseCurrency
-PATCH	/subscriptions/:id	JWT	Update subscription details or isActive status
-DELETE	/subscriptions/:id	JWT	Delete a subscription
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/auth/register` | Public | Register a new user |
+| `POST` | `/auth/login` | Public | Authenticate and receive JWT |
+| `GET` | `/users/me` | JWT | Get current user profile |
+| `PATCH` | `/users/me` | JWT | Update `baseCurrency` or `plan` (`FREE` / `PRO`) |
+| `GET` | `/subscriptions` | JWT | List all subscriptions for the user |
+| `POST` | `/subscriptions` | JWT | Create a subscription (enforces `FREE` plan limit) |
+| `GET` | `/subscriptions/summary` | JWT | Get normalized monthly/yearly totals in `baseCurrency` |
+| `PATCH` | `/subscriptions/:id` | JWT | Update subscription details or `isActive` status |
+| `DELETE` | `/subscriptions/:id` | JWT | Delete a subscription |
+
