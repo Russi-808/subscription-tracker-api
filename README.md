@@ -1,9 +1,9 @@
 
-Subscription Tracker API
+#Subscription Tracker API
 
 A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma 8 for tracking recurring subscriptions, managing user billing plans, calculating multi-currency analytics, and scheduling renewal reminders.
 
-Tech Stack
+##Tech Stack
 
 • Framework: NestJS (Node.js, TypeScript)
 • Database & ORM: PostgreSQL, Prisma 8 (@prisma/orm-postgres)
@@ -13,7 +13,7 @@ Tech Stack
 • API Documentation: Swagger / OpenAPI (@nestjs/swagger)
 • Testing: Jest
 
-Key Features
+###Key Features
 
 • JWT Authentication & User Profiles: Registration, login, and profile management (baseCurrency, FREE / PRO subscription plans).
 • Subscription Management (CRUD): Full lifecycle management of user subscriptions strictly scoped to the authenticated user.
@@ -23,9 +23,9 @@ Key Features
 • Unified Error Format: Global exception filter normalizing HTTP validation errors and PostgreSQL/Prisma constraint errors into consistent JSON responses.
 • Interactive API Docs: Built-in Swagger UI with Bearer JWT authorization.
 
-Architecture Overview
+####Architecture Overview
 
-text
+```text
 src/
 ├── auth/            # JWT strategy, guards, registration & login endpoints
 ├── users/           # User profile retrieval and currency/plan settings
@@ -33,7 +33,7 @@ src/
 ├── currency/        # External FX API integration & 24h PostgreSQL rate cache
 ├── notifications/   # Daily @Cron job for upcoming billing reminders
 ├── common/filters/  # Global exception filter (HTTP & DB error mapping)
-└── prisma/          # Prisma 8 contract schema & database client
+└── prisma/          # Prisma 8 contract schema & database client```
 
 Getting Started
 
@@ -45,10 +45,10 @@ Getting Started
 
 2. Installation
 
-bash
+```bash
 git clone https://github.com/Russi-808/subscription-tracker-api
 cd subscription-tracker-api
-npm install
+npm install```
 
 
 3. Environment Variables
@@ -63,35 +63,35 @@ PORT=3000
 4. Database Setup
 
 Emit the Prisma 8 contract and push the schema to PostgreSQL:
-bash
+```bash
 npm run contract:emit
-npx prisma db update
+npx prisma db update```
 
 
 5. Running the Application
 
-bash
+```bash
 # Development mode (watch)
-npm run start:dev
+npm run start:dev```
 
-# Production build
+```# Production build
 npm run build
-npm run start:prod
+npm run start:prod```
 
 
 API Documentation (Swagger)
 
 Once the server is running, open the interactive Swagger UI in your browser:
-text
+```text
 http://localhost:3000/api
 1. Register a new account via POST /auth/register and log in via POST /auth/login.
 2. Copy the returned access_token.
-3. Click the Authorize button at the top right of Swagger UI, paste the token, and test protected endpoints (/users/me, /subscriptions, /subscriptions/summary).
+3. Click the Authorize button at the top right of Swagger UI, paste the token, and test protected endpoints (/users/me, /subscriptions, /subscriptions/summary).```
 
 Running Tests
 
-bash
-npm test
+```bash
+npm test```
 
 Main API Endpoints
 
