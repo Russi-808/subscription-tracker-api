@@ -1,4 +1,3 @@
-
 # Subscription Tracker API
 
 A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma 8 for tracking recurring subscriptions, managing user billing plans, calculating multi-currency analytics, and scheduling renewal reminders.
@@ -36,9 +35,7 @@ src/
 └── prisma/          # Prisma 8 contract schema & database client
 ```
 
-
 Getting Started
-
 
 1. Prerequisites
 
@@ -47,7 +44,7 @@ Getting Started
 
 2. Installation
 
-```bash
+````bash
 git clone https://github.com/Russi-808/subscription-tracker-api
 cd subscription-tracker-api
 npm install```
@@ -81,6 +78,18 @@ npm run build
 npm run start:prod```
 
 
+
+## Frontend Client (Demo UI)
+
+A lightweight React + TypeScript web client is available in a separate repository to visually test authentication, multi-currency analytics, and FREE / PRO plan limits:
+• Repository: Russi-808/subscription-tracker-web
+• Quick Start:
+```bash
+git clone https://github.com/Russi-808/subscription-tracker-web
+cd subscription-tracker-web
+npm install
+npm run dev```
+
 API Documentation (Swagger)
 
 Once the server is running, open the interactive Swagger UI in your browser:
@@ -109,3 +118,4 @@ npm test```
 | `PATCH` | `/subscriptions/:id` | JWT | Update subscription details or `isActive` status |
 | `DELETE` | `/subscriptions/:id` | JWT | Delete a subscription |
 
+````
