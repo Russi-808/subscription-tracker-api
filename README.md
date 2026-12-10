@@ -79,7 +79,7 @@ npm run start:prod```
 
 
 
-## Frontend Client (Demo UI)
+Frontend Client (Demo UI)
 
 A lightweight React + TypeScript web client is available in a separate repository to visually test authentication, multi-currency analytics, and FREE / PRO plan limits:
 • Repository: Russi-808/subscription-tracker-web
