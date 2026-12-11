@@ -35,87 +35,103 @@ src/
 └── prisma/          # Prisma 8 contract schema & database client
 ```
 
-Getting Started
+## Quick Start with Docker (Recommended)
 
-1. Prerequisites
+Run the entire stack (API, PostgreSQL 16, and Redis) with a single command — no local Node.js or database setup required:
+
+```bash
+git clone https://github.com/Russi-808/subscription-tracker-api
+cd subscription-tracker-api
+docker compose up -d --build
+```
+
+Once running, the interactive Swagger UI is available at `http://localhost:3000/api`.
+
+## Getting Started
+
+### 1. Prerequisites
 
 • Node.js (v18+ recommended)
 • PostgreSQL (running locally or via Docker)
 
-2. Installation
+### 2. Installation
 
-````bash
+```bash
 git clone https://github.com/Russi-808/subscription-tracker-api
 cd subscription-tracker-api
-npm install```
+npm install
+```
 
+### 3. Environment Variables
 
-3. Environment Variables
+Create a `.env` file in the root directory based on `.env.example`:
 
-Create a .env file in the root directory based on .env.example:
-env
+```env
 DATABASE_URL="postgresql://user:password@localhost:5432/subscription_tracker?schema=public"
 JWT_SECRET="your_super_secret_jwt_key"
 PORT=3000
+```
 
-
-4. Database Setup
+### 4. Database Setup
 
 Emit the Prisma 8 contract and push the schema to PostgreSQL:
+
 ```bash
 npm run contract:emit
-npx prisma db update```
+npx prisma db update
+```
 
-
-5. Running the Application
+### 5. Running the Application
 
 ```bash
 # Development mode (watch)
-npm run start:dev```
+npm run start:dev
 
-```# Production build
+# Production build
 npm run build
-npm run start:prod```
+npm run start:prod
+```
 
-
-
-Frontend Client (Demo UI)
+## Frontend Client (Demo UI)
 
 A lightweight React + TypeScript web client is available in a separate repository to visually test authentication, multi-currency analytics, and FREE / PRO plan limits:
 • Repository: Russi-808/subscription-tracker-web
 • Quick Start:
+
 ```bash
 git clone https://github.com/Russi-808/subscription-tracker-web
 cd subscription-tracker-web
 npm install
-npm run dev```
+npm run dev
+```
 
-API Documentation (Swagger)
+## API Documentation (Swagger)
 
 Once the server is running, open the interactive Swagger UI in your browser:
+
 ```text
 http://localhost:3000/api
 1. Register a new account via POST /auth/register and log in via POST /auth/login.
 2. Copy the returned access_token.
-3. Click the Authorize button at the top right of Swagger UI, paste the token, and test protected endpoints (/users/me, /subscriptions, /subscriptions/summary).```
+3. Click the Authorize button at the top right of Swagger UI, paste the token, and test protected endpoints (/users/me, /subscriptions, /subscriptions/summary).
+```
 
-Running Tests
+## Running Tests
 
 ```bash
-npm test```
+npm test
+```
 
 ## Main API Endpoints
 
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/auth/register` | Public | Register a new user |
-| `POST` | `/auth/login` | Public | Authenticate and receive JWT |
-| `GET` | `/users/me` | JWT | Get current user profile |
-| `PATCH` | `/users/me` | JWT | Update `baseCurrency` or `plan` (`FREE` / `PRO`) |
-| `GET` | `/subscriptions` | JWT | List all subscriptions for the user |
-| `POST` | `/subscriptions` | JWT | Create a subscription (enforces `FREE` plan limit) |
-| `GET` | `/subscriptions/summary` | JWT | Get normalized monthly/yearly totals in `baseCurrency` |
-| `PATCH` | `/subscriptions/:id` | JWT | Update subscription details or `isActive` status |
-| `DELETE` | `/subscriptions/:id` | JWT | Delete a subscription |
-
-````
+| Method   | Endpoint                 | Auth   | Description                                            |
+| :------- | :----------------------- | :----- | :----------------------------------------------------- |
+| `POST`   | `/auth/register`         | Public | Register a new user                                    |
+| `POST`   | `/auth/login`            | Public | Authenticate and receive JWT                           |
+| `GET`    | `/users/me`              | JWT    | Get current user profile                               |
+| `PATCH`  | `/users/me`              | JWT    | Update `baseCurrency` or `plan` (`FREE` / `PRO`)       |
+| `GET`    | `/subscriptions`         | JWT    | List all subscriptions for the user                    |
+| `POST`   | `/subscriptions`         | JWT    | Create a subscription (enforces `FREE` plan limit)     |
+| `GET`    | `/subscriptions/summary` | JWT    | Get normalized monthly/yearly totals in `baseCurrency` |
+| `PATCH`  | `/subscriptions/:id`     | JWT    | Update subscription details or `isActive` status       |
+| `DELETE` | `/subscriptions/:id`     | JWT    | Delete a subscription                                  |
