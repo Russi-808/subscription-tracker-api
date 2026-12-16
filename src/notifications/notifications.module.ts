@@ -11,8 +11,10 @@ import { TelegramService } from './telegram.service';
     BullModule.registerQueue({
       name: 'notifications',
     }),
-    JwtModule.register({
-      secret: process.env.JWT_SECRET || 'default_secret',
+    JwtModule.registerAsync({
+      useFactory: () => ({
+        secret: process.env.JWT_SECRET || 'default_secret',
+      }),
     }),
   ],
   controllers: [NotificationsController],
