@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Bot } from 'grammy';
+import * as https from 'node:https';
 import { db } from '../prisma/db';
 
 interface TelegramLinkPayLoad {
@@ -21,7 +22,13 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly jwtService: JwtService) {
     const token = process.env.TELEGRAM_BOT_TOKEN;
     if (token) {
-      this.bot = new Bot(token);
+      this.bot = new Bot(token, {
+        client: {
+          baseFetchConfig: {
+            agent: new https.Agent({ family: 4 }),
+          },
+        },
+      });
       this.registerHandlers();
     } else {
       this.logger.warn(
