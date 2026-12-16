@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: postgres_password
       POSTGRES_DB: subscription_tracker
     ports:
-      - '5432:5432'
+      - '5433:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -37,6 +37,7 @@ services:
       DATABASE_URL: 'postgresql://postgres:postgres_password@postgres:5432/subscription_tracker?schema=public'
       REDIS_URL: 'redis://redis:6379'
       JWT_SECRET: 'super_secret_prod_jwt_key_change_me'
+      TELEGRAM_BOT_TOKEN: '${TELEGRAM_BOT_TOKEN}'
     depends_on:
       postgres:
         condition: service_healthy
