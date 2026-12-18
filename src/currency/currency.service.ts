@@ -1,25 +1,21 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { db } from '../prisma/db';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class CurrencyService {
+  private readonly logger = new Logger(CurrencyService.name);
+  constructor(private readonly redis: RedisService) {}
   async getRate(from: string, to: string): Promise<number> {
     from = from.toUpperCase();
     to = to.toUpperCase();
     if (from === to) {
       return 1;
     }
-    const cachedRate = await db.orm.public.ExchangeRate.where({
-      currencyFrom: from,
-      currencyTo: to,
-    }).first();
+    const cacheKey = `exchange_rate:${from}:${to}`;
+    const cachedRate = await this.redis.get(cacheKey);
     if (cachedRate) {
-      const isFresh =
-        new Date().getTime() - cachedRate.updatedAt.getTime() <
-        24 * 60 * 60 * 1000;
-      if (isFresh) {
-        return parseFloat(cachedRate.rate);
-      }
+      this.logger.log(`Cache HIT for ${cacheKey}`);
+      return parseFloat(cachedRate);
     }
     const response = await fetch(`https://open.er-api.com/v6/latest/${from}`);
     if (!response.ok) {
@@ -31,19 +27,8 @@ export class CurrencyService {
     if (!rate) {
       throw new BadRequestException(`Unsupported currency: ${to}`);
     }
-    if (cachedRate) {
-      await db.orm.public.ExchangeRate.where({ id: cachedRate.id }).update({
-        rate: rate.toString(),
-        updatedAt: new Date(),
-      });
-    } else {
-      await db.orm.public.ExchangeRate.create({
-        currencyFrom: from,
-        currencyTo: to,
-        rate: rate.toString(),
-        updatedAt: new Date(),
-      });
-    }
+    await this.redis.set(cacheKey, rate.toString(), 'EX', 86400);
+    this.logger.log(`Cache MISS for ${cacheKey}, fetched rate: ${rate}`);
     return rate;
   }
 }
