@@ -25,3 +25,14 @@ model Subscription {
   userId          Int?
   user            User?    @relation(fields: [userId], references: [id])
 }
+
+model PaymentEvent {
+  id              Int      @id @default(autoincrement())
+  stripeEventId   String   @unique
+  stripeSessionId String   @unique
+  userId          Int
+  amountTotal     Int?
+  currency        String?
+  status          String
+  createdAt       DateTime @default(now())
+}
