@@ -38,7 +38,7 @@ export class BillingService {
     }
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
     const session = await this.stripe.checkout.sessions.create({
-      mode: 'payment',
+      mode: 'subscription',
       customer_email: user.email,
       client_reference_id: user.id.toString(),
       metadata: {
