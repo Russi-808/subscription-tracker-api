@@ -9,6 +9,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      JWT_SECRET: test_secret
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/test
+      REDIS_URL: redis://localhost:6379
+      TELEGRAM_BOT_TOKEN: your_bot_token
+      STRIPE_SECRET_KEY: sk_test_ci_dummy
+      STRIPE_WEBHOOK_SECRET: whsec_ci_dummy
+      STRIPE_PRO_PRICE_ID: price_ci_dummy
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +28,3 @@ jobs:
       - run: npm run contract:emit
       - run: npm run build
       - run: npm test
-        env:
-          JWT_SECRET: test_secret
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/test

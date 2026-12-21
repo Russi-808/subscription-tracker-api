@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d71f3f1dc9047ad0990ecf25326d9936ffd588a0f76fa4caf9aa02cba523bf2c'>;
+  StorageHashBase<'f34b8778a349b5cb6d46b3a78a2e0fc2c9bca2a36d58d427569ab33adc251e06'>;
 export type ExecutionHash =
   ExecutionHashBase<'9a5883a46a0f8f232598bc988951650620bebba27bb6d25c01513cb5e3fd94b9'>;
 export type ProfileHash =
@@ -304,6 +304,17 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_PaymentEvent = {
+    amountTotal: FieldOutputTypes['public']['PaymentEvent']['amountTotal'];
+    createdAt: FieldOutputTypes['public']['PaymentEvent']['createdAt'];
+    currency: FieldOutputTypes['public']['PaymentEvent']['currency'];
+    id: FieldOutputTypes['public']['PaymentEvent']['id'];
+    status: FieldOutputTypes['public']['PaymentEvent']['status'];
+    stripeEventId: FieldOutputTypes['public']['PaymentEvent']['stripeEventId'];
+    stripeSessionId: FieldOutputTypes['public']['PaymentEvent']['stripeSessionId'];
+    userId: FieldOutputTypes['public']['PaymentEvent']['userId'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Subscription = {
     billingCycle: FieldOutputTypes['public']['Subscription']['billingCycle'];
     createdAt: FieldOutputTypes['public']['Subscription']['createdAt'];
@@ -333,6 +344,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    PaymentEvent: Models.public_PaymentEvent;
     Subscription: Models.public_Subscription;
     User: Models.public_User;
   };
@@ -356,6 +368,71 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly PaymentEvent: {
+              columns: {
+                readonly amountTotal: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stripeEventId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stripeSessionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['stripeEventId'] },
+                { readonly columns: readonly ['stripeSessionId'] },
+              ];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly Subscription: {
               columns: {
                 readonly billingCycle: {
@@ -531,6 +608,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly PaymentEvent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PaymentEvent';
+    };
     readonly Subscription: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Subscription';
@@ -541,6 +622,61 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly PaymentEvent: {
+            readonly fields: {
+              readonly amountTotal: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly currency: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stripeEventId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stripeSessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'PaymentEvent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amountTotal: { readonly column: 'amountTotal' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
+                readonly id: { readonly column: 'id' };
+                readonly status: { readonly column: 'status' };
+                readonly stripeEventId: { readonly column: 'stripeEventId' };
+                readonly stripeSessionId: { readonly column: 'stripeSessionId' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly Subscription: {
             readonly fields: {
               readonly billingCycle: {

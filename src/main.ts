@@ -8,7 +8,7 @@ import { CatchAllExceptions } from './common/filters/all-exceptions.filter';
 dns.setDefaultResultOrder('ipv4first');
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { rawBody: true });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
   app.useGlobalFilters(new CatchAllExceptions());
   const config = new DocumentBuilder()

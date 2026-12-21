@@ -41,6 +41,10 @@ services:
       REDIS_URL: 'redis://redis:6379'
       JWT_SECRET: 'super_secret_prod_jwt_key_change_me'
       TELEGRAM_BOT_TOKEN: '${TELEGRAM_BOT_TOKEN}'
+      STRIPE_SECRET_KEY: '${STRIPE_SECRET_KEY}'
+      STRIPE_WEBHOOK_SECRET: '${STRIPE_WEBHOOK_SECRET}'
+      STRIPE_PRO_PRICE_ID: '${STRIPE_PRO_PRICE_ID}'
+      FRONTEND_URL: '${FRONTEND_URL:-http://localhost:5173}'
     depends_on:
       postgres:
         condition: service_healthy
