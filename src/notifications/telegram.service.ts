@@ -36,17 +36,20 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       );
     }
   }
-  async onModuleInit() {
+  onModuleInit() {
     if (!this.bot) {
       return;
     }
+    void this.initBot();
+  }
+  private async initBot() {
     try {
-      const me = await this.bot.api.getMe();
+      const me = await this.bot!.api.getMe();
       this.botUsername = me.username ?? null;
       this.logger.log(
         `Telegram bot initialized with username: @${this.botUsername}`,
       );
-      this.bot.start({
+      this.bot!.start({
         onStart: () => this.logger.log('Telegram bot polling started.'),
       });
     } catch (error) {
