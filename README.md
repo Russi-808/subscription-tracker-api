@@ -1,32 +1,42 @@
 # Subscription Tracker API
 
 [![CI](https://github.com/Russi-808/subscription-tracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Russi-808/subscription-tracker-api/actions/workflows/ci.yml)
+[![Frontend Demo](https://img.shields.io/badge/Frontend_Demo-React_19-61DAFB?style=flat&logo=react&logoColor=black)](https://github.com/Russi-808/subscription-tracker-web)
 
-A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma 8 for tracking recurring subscriptions, managing user billing plans, calculating multi-currency analytics, and scheduling renewal reminders.
+A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma for tracking recurring subscriptions, managing user billing plans,processing Stripe payments, calculating multi-currency analytics, and scheduling renewal reminders.
 
 ## Tech Stack
 
-• Framework: NestJS (Node.js, TypeScript)
-• Database & ORM: PostgreSQL, Prisma 8 (@prisma/orm-postgres)
-• Authentication & Security: JWT (@nestjs/jwt, passport-jwt), bcrypt
-• Validation & Error Handling: class-validator, class-transformer, Global Exception Filter
-• Background Jobs: @nestjs/schedule (Cron)
-• API Documentation: Swagger / OpenAPI (@nestjs/swagger)
-• Testing: Jest
+• **Framework:** NestJS 12 (Node.js, TypeScript)
+• **Database & ORM:** PostgreSQL 16, Prisma 8 (`@prisma/orm-postgres`)
+• **Payments & Billing:** Stripe SDK (`stripe` Checkout Sessions & Idempotent Webhooks)
+• **Authentication & Security:** JWT (`@nestjs/jwt`, `passport-jwt`), bcrypt, `@nestjs/throttler`
+• **Caching & Queues:** Redis 7 (`ioredis`), BullMQ (`@nestjs/bullmq`)
+• **Telegram Integration:** `grammy` (long-polling bot with JWT deep-linking)
+• **Validation & Error Handling:** `class-validator`, `class-transformer`, Global Exception Filter
+• **Background Jobs:** `@nestjs/schedule` (Cron)
+• **API Documentation:** Swagger / OpenAPI (`@nestjs/swagger`)
+• **Testing:** Jest
 
 ## Key Features
 
 • JWT Authentication & User Profiles: Registration, login, and profile management (baseCurrency, FREE / PRO subscription plans).
 • Subscription Management (CRUD): Full lifecycle management of user subscriptions strictly scoped to the authenticated user.
-• Plan-Based Access Control: Custom SubscriptionLimitGuard enforcing a 3-active-subscription limit for FREE users while granting unlimited access to PRO users.
-• Multi-Currency Analytics: Converts active MONTHLY and YEARLY subscriptions into the user's baseCurrency.
-• Automated Renewal Reminders: Daily Cron job enqueueing upcoming nextBillingDate renewals into Redis (BullMQ) for asynchronous Telegram delivery.
-• Unified Error Format: Global exception filter normalizing HTTP validation errors and PostgreSQL/Prisma constraint errors into consistent JSON responses.
-• Interactive API Docs: Built-in Swagger UI with Bearer JWT authorization.
-• Caching & Queues: Redis (ioredis) for 24h exchange rate caching (Cache-Aside) and BullMQ (@nestjs/bullmq) for asynchronous notification jobs.
-• Telegram Bot Integration: Built with grammy using one-click JWT deep-links (/start <token>) and exponential backoff retries on delivery failures.
-• Rate Limiting: Brute-force protection on /auth/* endpoints via @nestjs/throttler (5 requests per minute per IP).
-• CI/CD: Automated build, Prisma contract generation, and Jest test checks via GitHub Actions.
+• **Stripe SaaS Billing & Idempotent Webhooks:**
+
+- Creates Stripe Checkout sessions (`POST /billing/checkout`) to upgrade users from `FREE` to `PRO`.
+- Verifies cryptographic `stripe-signature` headers using raw request buffers (`rawBody: true`).
+- Guarantees idempotent webhook processing (`POST /billing/webhook`) by persisting unique `PaymentEvent` records to prevent duplicate processing on Stripe retries.
+- Enqueues instant Telegram confirmation messages via BullMQ upon `PRO` plan activation.
+  • Plan-Based Access Control: Custom SubscriptionLimitGuard enforcing a 3-active-subscription limit for FREE users while granting unlimited access to PRO users.
+  • Multi-Currency Analytics: Converts active MONTHLY and YEARLY subscriptions into the user's baseCurrency.
+  • Automated Renewal Reminders: Daily Cron job enqueueing upcoming nextBillingDate renewals into Redis (BullMQ) for asynchronous Telegram delivery.
+  • Unified Error Format: Global exception filter normalizing HTTP validation errors and PostgreSQL/Prisma constraint errors into consistent JSON responses.
+  • Interactive API Docs: Built-in Swagger UI with Bearer JWT authorization.
+  • Caching & Queues: Redis (ioredis) for 24h exchange rate caching (Cache-Aside) and BullMQ (@nestjs/bullmq) for asynchronous notification jobs.
+  • Telegram Bot Integration: Built with grammy using one-click JWT deep-links (/start <token>) and exponential backoff retries on delivery failures.
+  • Rate Limiting: Brute-force protection on /auth/* endpoints via @nestjs/throttler (5 requests per minute per IP).
+  • CI/CD: Automated build, Prisma contract generation, and Jest test checks via GitHub Actions.
 
 ## Architecture Overview
 
@@ -34,6 +44,7 @@ A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma 8 
 src/
 ├── auth/            # JWT strategy, guards, registration & login with rate limiting
 ├── users/           # User profile retrieval and currency/plan settings
+├── billing/         # Stripe Checkout sessions & idempotent webhook processing
 ├── subscriptions/   # Subscription CRUD, analytics summary, plan limit guard
 ├── currency/        # External FX API integration & 24h Redis Cache-Aside
 ├── notifications/   # Daily @Cron producer, BullMQ worker & Telegram bot (grammy)
@@ -79,6 +90,10 @@ DATABASE_URL="postgresql://user:password@localhost:5432/subscription_tracker?sch
 JWT_SECRET="your_super_secret_jwt_key"
 REDIS_URL="redis://localhost:6379"
 TELEGRAM_BOT_TOKEN="your_bot_token"
+STRIPE_SECRET_KEY="sk_test_..."
+STRIPE_WEBHOOK_SECRET="whsec_..."
+STRIPE_PRO_PRICE_ID="price_..."
+FRONTEND_URL="http://localhost:5173"
 PORT=3000
 ```
 
@@ -100,6 +115,12 @@ npm run start:dev
 # Production build
 npm run build
 npm run start:prod
+```
+
+To test Stripe webhooks locally, forward events to the API using Stripe CLI:
+
+```bash
+stripe listen --events checkout.session.completed --forward-to localhost:3000/billing/webhook
 ```
 
 ## Frontend Client (Demo UI)
@@ -134,16 +155,18 @@ npm test
 
 ## Main API Endpoints
 
-| Method   | Endpoint                       | Auth   | Description                                            |
-| :------- | :----------------------------- | :----- | :----------------------------------------------------- |
-| `POST`   | `/auth/register`               | Public | Register a new user                                    |
-| `POST`   | `/auth/login`                  | Public | Authenticate and receive JWT                           |
-| `GET`    | `/users/me`                    | JWT    | Get current user profile                               |
-| `PATCH`  | `/users/me`                    | JWT    | Update `baseCurrency` or `plan` (`FREE` / `PRO`)       |
-| `GET`    | `/subscriptions`               | JWT    | List all subscriptions for the user                    |
-| `POST`   | `/subscriptions`               | JWT    | Create a subscription (enforces `FREE` plan limit)     |
-| `GET`    | `/subscriptions/summary`       | JWT    | Get normalized monthly/yearly totals in `baseCurrency` |
-| `PATCH`  | `/subscriptions/:id`           | JWT    | Update subscription details or `isActive` status       |
-| `DELETE` | `/subscriptions/:id`           | JWT    | Delete a subscription                                  |
-| `GET`    | `/notifications/telegram-link` | JWT    | Generate one-click JWT deep-link to connect Telegram   |
-| `POST`   | `/notifications/trigger-check` | JWT    | Manually trigger renewal check and queue notifications |
+| Method   | Endpoint                       | Auth       | Description                                            |
+| :------- | :----------------------------- | :--------- | :----------------------------------------------------- |
+| `POST`   | `/auth/register`               | Public     | Register a new user                                    |
+| `POST`   | `/auth/login`                  | Public     | Authenticate and receive JWT                           |
+| `GET`    | `/users/me`                    | JWT        | Get current user profile                               |
+| `PATCH`  | `/users/me`                    | JWT        | Update `baseCurrency` or `plan` (`FREE` / `PRO`)       |
+| `POST`   | `/billing/checkout`            | JWT        | Create a Stripe Checkout session to upgrade to `PRO`   |
+| `POST`   | `/billing/webhook`             | Stripe Sig | Handle idempotent Stripe payment webhooks              |
+| `GET`    | `/subscriptions`               | JWT        | List all subscriptions for the user                    |
+| `POST`   | `/subscriptions`               | JWT        | Create a subscription (enforces `FREE` plan limit)     |
+| `GET`    | `/subscriptions/summary`       | JWT        | Get normalized monthly/yearly totals in `baseCurrency` |
+| `PATCH`  | `/subscriptions/:id`           | JWT        | Update subscription details or `isActive` status       |
+| `DELETE` | `/subscriptions/:id`           | JWT        | Delete a subscription                                  |
+| `GET`    | `/notifications/telegram-link` | JWT        | Generate one-click JWT deep-link to connect Telegram   |
+| `POST`   | `/notifications/trigger-check` | JWT        | Manually trigger renewal check and queue notifications |
