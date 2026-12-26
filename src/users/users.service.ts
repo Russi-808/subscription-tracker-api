@@ -25,12 +25,11 @@ export class UsersService {
     }
     const updatedUser = await db.orm.public.User.where({ id }).update({
       ...(dto.baseCurrency !== undefined && { baseCurrency: dto.baseCurrency }),
-      ...(dto.plan !== undefined && { plan: dto.plan }),
     });
     if (!updatedUser) {
       throw new NotFoundException(`User with id: ${id} not found`);
     }
-    const { passwordHash, ...safeUser } = updatedUser;
+    const { passwordHash: _passwordHash, ...safeUser } = updatedUser;
     return safeUser;
   }
 }
