@@ -49,7 +49,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       this.logger.log(
         `Telegram bot initialized with username: @${this.botUsername}`,
       );
-      this.bot!.start({
+      void this.bot!.start({
         onStart: () => this.logger.log('Telegram bot polling started.'),
       });
     } catch (error) {

@@ -27,7 +27,7 @@ export class UsersController {
         `User with id: ${currentUser.userId} not found`,
       );
     }
-    const { passwordHash, ...safeUser } = user;
+    const { passwordHash: _passwordHash, ...safeUser } = user;
     return safeUser;
   }
   @Patch('me')
