@@ -1,9 +1,9 @@
 # Subscription Tracker API
 
 [![CI](https://github.com/Russi-808/subscription-tracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Russi-808/subscription-tracker-api/actions/workflows/ci.yml)
-[![Frontend Demo](https://img.shields.io/badge/Frontend_Demo-React_19-61DAFB?style=flat&logo=react&logoColor=black)](https://github.com/Russi-808/subscription-tracker-web)
+[![Frontend Demo](https://img.shields.io/badge/Frontend_Demo-React_19-61DAFB?style=flat&logo=react&logoColor=black)](https://russi-808.github.io/subscription-tracker-web/)
 
-A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma for tracking recurring subscriptions, managing user billing plans,processing Stripe payments, calculating multi-currency analytics, and scheduling renewal reminders.
+A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma for tracking recurring subscriptions, managing user billing plans, processing Stripe payments, calculating multi-currency analytics, and scheduling renewal reminders.
 
 ## Tech Stack
 
@@ -20,7 +20,7 @@ A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma fo
 
 ## Key Features
 
-• JWT Authentication & User Profiles: Registration, login, and profile management (baseCurrency, FREE / PRO subscription plans).
+• JWT Authentication & User Profiles: Registration, login, and profile management (`baseCurrency`, `FREE` / `PRO` subscription plans). Plan upgrades are strictly restricted to verified Stripe webhooks (`PATCH /users/me` only allows updating user preferences).
 • Subscription Management (CRUD): Full lifecycle management of user subscriptions strictly scoped to the authenticated user.
 • **Stripe SaaS Billing & Idempotent Webhooks:**
 
@@ -43,7 +43,7 @@ A SaaS backend REST API built with NestJS, TypeScript, PostgreSQL, and Prisma fo
 ```text
 src/
 ├── auth/            # JWT strategy, guards, registration & login with rate limiting
-├── users/           # User profile retrieval and currency/plan settings
+├── users/           # User profile retrieval and baseCurrency settings
 ├── billing/         # Stripe Checkout sessions & idempotent webhook processing
 ├── subscriptions/   # Subscription CRUD, analytics summary, plan limit guard
 ├── currency/        # External FX API integration & 24h Redis Cache-Aside
@@ -125,9 +125,11 @@ stripe listen --events checkout.session.completed --forward-to localhost:3000/bi
 
 ## Frontend Client (Demo UI)
 
-A lightweight React + TypeScript web client is available in a separate repository to visually test authentication, multi-currency analytics, and FREE / PRO plan limits:
-• Repository: Russi-808/subscription-tracker-web
-• Quick Start:
+A React 19 + TypeScript web client is available to visually test authentication, multi-currency analytics, `FREE` / `PRO` plan limits, and Stripe Checkout upgrades:
+
+• **Live Demo (GitHub Pages):** [russi-808.github.io/subscription-tracker-web](https://russi-808.github.io/subscription-tracker-web/)
+• **Source Repository:** [Russi-808/subscription-tracker-web](https://github.com/Russi-808/subscription-tracker-web)
+• **Quick Start:**
 
 ```bash
 git clone https://github.com/Russi-808/subscription-tracker-web
@@ -149,6 +151,8 @@ http://localhost:3000/api
 
 ## Running Tests
 
+Unit tests (Jest) cover critical monetization and calculation paths, including Stripe webhook signature verification, idempotent event processing, BullMQ notification dispatching, and multi-currency analytics:
+
 ```bash
 npm test
 ```
@@ -160,7 +164,7 @@ npm test
 | `POST`   | `/auth/register`               | Public     | Register a new user                                    |
 | `POST`   | `/auth/login`                  | Public     | Authenticate and receive JWT                           |
 | `GET`    | `/users/me`                    | JWT        | Get current user profile                               |
-| `PATCH`  | `/users/me`                    | JWT        | Update `baseCurrency` or `plan` (`FREE` / `PRO`)       |
+| `PATCH`  | `/users/me`                    | JWT        | Update user `baseCurrency` preference                  |
 | `POST`   | `/billing/checkout`            | JWT        | Create a Stripe Checkout session to upgrade to `PRO`   |
 | `POST`   | `/billing/webhook`             | Stripe Sig | Handle idempotent Stripe payment webhooks              |
 | `GET`    | `/subscriptions`               | JWT        | List all subscriptions for the user                    |
